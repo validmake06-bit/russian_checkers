@@ -16,6 +16,7 @@ public:
     qint64 userId() const noexcept { return userId_; }
     QString username() const { return username_; }
     void openLoginPage();
+    void applyTheme(bool dark);
 signals:
     void authenticated(qint64 userId, const QString& username);
 private slots:
