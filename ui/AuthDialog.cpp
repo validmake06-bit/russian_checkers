@@ -45,6 +45,7 @@ QPushButton* makeButton(QWidget* parent, const QString& text, const QString& obj
 AuthDialog::AuthDialog(Database& database, QWidget* parent)
     : QWidget(parent), database_(database) {
     setObjectName("authPage");
+    setAttribute(Qt::WA_StyledBackground, true);
     setMinimumWidth(420);
 
     auto* root = new QVBoxLayout(this);
@@ -142,11 +143,27 @@ AuthDialog::AuthDialog(Database& database, QWidget* parent)
     root->addSpacing(10);
     root->addWidget(footer);
 
-    const bool dark = QSettings().value(QStringLiteral("appearance/darkTheme"), false).toBool();
+    applyTheme(QSettings().value(QStringLiteral("appearance/darkTheme"), false).toBool());
+
+    connect(loginButton, &QPushButton::clicked, this, &AuthDialog::login);
+    connect(toRegisterButton, &QPushButton::clicked, this, &AuthDialog::showRegistration);
+    connect(guestButton, &QPushButton::clicked, this, &AuthDialog::continueAsGuest);
+    connect(createButton, &QPushButton::clicked, this, &AuthDialog::registerAccount);
+    connect(backButton, &QPushButton::clicked, this, &AuthDialog::showLogin);
+    connect(passwordEdit_, &QLineEdit::returnPressed, this, &AuthDialog::login);
+    connect(confirmPasswordEdit_, &QLineEdit::returnPressed, this, &AuthDialog::registerAccount);
+}
+
+
+void AuthDialog::applyTheme(bool dark) {
+    // Keep the entire authentication page on one palette, including its
+    // background. WA_StyledBackground makes the root widget paint its QSS
+    // background instead of showing the parent page through it.
+    setAttribute(Qt::WA_StyledBackground, true);
     if (dark) {
         setStyleSheet(R"(
-            QWidget#authPage { background: #241812; color: #f4eadc; }
-            QLabel#brand { color: #b58c68; font-size: 11px; font-weight: 700; letter-spacing: 2px; }
+            QWidget#authPage { background: #141a16; color: #f4eadc; }
+            QLabel#brand { color: #d1a77d; font-size: 11px; font-weight: 700; letter-spacing: 2px; }
             QLabel#heroTitle { color: #fff4e4; font-size: 27px; font-weight: 700; }
             QLabel#heroSubtitle { color: #d7c0a7; font-size: 13px; }
             QFrame#authCard { background: #202630; border: 1px solid #303946; border-radius: 18px; }
@@ -159,7 +176,7 @@ AuthDialog::AuthDialog(Database& database, QWidget* parent)
             QPushButton#authPrimary:hover { background: #bac9bc; }
             QPushButton#authSecondary, QPushButton#authGuest { background: #2b3540; color: #e5e9e7; border: 1px solid #3a4651; }
             QPushButton#authSecondary:hover, QPushButton#authGuest:hover { background: #35424c; }
-            QLabel#authFooter { color: #89958d; font-size: 11px; }
+            QLabel#authFooter { color: #aeb9af; font-size: 11px; }
         )");
     } else {
         setStyleSheet(R"(
@@ -177,17 +194,10 @@ AuthDialog::AuthDialog(Database& database, QWidget* parent)
             QPushButton#authPrimary:hover { background: #748d7a; }
             QPushButton#authSecondary, QPushButton#authGuest { background: #f1e3d0; color: #684a32; border: 1px solid #d9c3a7; }
             QPushButton#authSecondary:hover, QPushButton#authGuest:hover { background: #ead8c2; }
-            QLabel#authFooter { color: #879188; font-size: 11px; }
+            QLabel#authFooter { color: #68776d; font-size: 11px; }
         )");
     }
-
-    connect(loginButton, &QPushButton::clicked, this, &AuthDialog::login);
-    connect(toRegisterButton, &QPushButton::clicked, this, &AuthDialog::showRegistration);
-    connect(guestButton, &QPushButton::clicked, this, &AuthDialog::continueAsGuest);
-    connect(createButton, &QPushButton::clicked, this, &AuthDialog::registerAccount);
-    connect(backButton, &QPushButton::clicked, this, &AuthDialog::showLogin);
-    connect(passwordEdit_, &QLineEdit::returnPressed, this, &AuthDialog::login);
-    connect(confirmPasswordEdit_, &QLineEdit::returnPressed, this, &AuthDialog::registerAccount);
+    update();
 }
 
 void AuthDialog::setMessage(QLabel* label, const QString& text, bool success) {
