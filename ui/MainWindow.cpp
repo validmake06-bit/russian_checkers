@@ -1023,6 +1023,7 @@ void MainWindow::applyTheme(bool dark) {
             QToolTip { background: #fffaf3; color: #3c3026; border: 1px solid #e1d5c5; padding: 6px 9px; border-radius: 7px; }
         )");
     }
+    if (authPage_) authPage_->applyTheme(darkTheme_);
 }
 void MainWindow::applySoundSettings(bool enabled, qreal volume) {
     soundsEnabled_ = enabled;
