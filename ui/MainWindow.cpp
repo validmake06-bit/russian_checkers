@@ -2,6 +2,7 @@
 #include "AuthDialog.h"
 #include "../db/Database.h"
 #include <QComboBox>
+#include <QWheelEvent>
 #include <QLabel>
 #include <QListWidget>
 #include <QTextEdit>
@@ -50,6 +51,14 @@
 using namespace checkers;
 
 namespace {
+
+// Prevent accidental value changes when the mouse wheel passes over game options.
+class WheelLockedComboBox final : public QComboBox {
+public:
+    using QComboBox::QComboBox;
+protected:
+    void wheelEvent(QWheelEvent* event) override { event->accept(); }
+};
 QByteArray makeMonoWav(const QVector<qint16>& samples, int sampleRate) {
     QByteArray bytes;
     QDataStream stream(&bytes, QIODevice::WriteOnly);
@@ -380,13 +389,13 @@ MainWindow::MainWindow(Database& database, qint64 userId, QString username, QWid
 
     auto* sideLabel = new QLabel(QStringLiteral("ВАША СТОРОНА"), panel);
     sideLabel->setObjectName("fieldLabel");
-    sideChoice_ = new QComboBox(panel);
+    sideChoice_ = new WheelLockedComboBox(panel);
     sideChoice_->addItem(QStringLiteral("Играть белыми"), int(Side::White));
     sideChoice_->addItem(QStringLiteral("Играть чёрными"), int(Side::Black));
 
     auto* difficultyLabel = new QLabel(QStringLiteral("СЛОЖНОСТЬ"), panel);
     difficultyLabel->setObjectName("fieldLabel");
-    difficulty_ = new QComboBox(panel);
+    difficulty_ = new WheelLockedComboBox(panel);
     difficulty_->addItem(QStringLiteral("Лёгкий — глубина 2"), 2);
     difficulty_->addItem(QStringLiteral("Средний — глубина 4"), 4);
     difficulty_->addItem(QStringLiteral("Сложный — глубина 6"), 6);
