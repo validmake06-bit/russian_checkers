@@ -1162,7 +1162,7 @@ void MainWindow::openSettings() {
         makeRow(audio, QStringLiteral("Фоновая музыка"),
                 QStringLiteral("Ненавязчивое музыкальное сопровождение партии."), musicSetting_);
         musicVolumeSetting_ = new QSlider(Qt::Horizontal, card);
-        musicVolumeSetting_->setRange(0, 30);
+        musicVolumeSetting_->setRange(0, 100);
         auto* musicValue = new QLabel(card);
         musicValue->setText(QStringLiteral("%1%").arg(qRound(musicVolume_ * 100)));
         makeRow(audio, QStringLiteral("Громкость музыки"),
