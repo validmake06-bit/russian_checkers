@@ -424,7 +424,7 @@ void MainWindow::onAiFinished() {
         QMessageBox::information(this, QStringLiteral("Партия завершена"), QStringLiteral("Компьютер не может сделать ход. Вы победили!"));
         return;
     }
-    stats_->setText(QString("Глубина: %1\nУзлы: %2\nВремя: %3 мс\nСкорость: %4 уз/с")
+    stats_->setText(QString("Завершённая глубина: %1\nУзлы: %2\nВремя: %3 мс\nСкорость: %4 уз/с")
         .arg(result.completedDepth).arg(result.nodes+result.qnodes).arg(result.elapsedMs).arg(result.nodesPerSecond));
     finishMove(result.bestMove,true);
 }
