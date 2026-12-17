@@ -1028,11 +1028,21 @@ void MainWindow::applyTheme(bool dark) {
 void MainWindow::applySoundSettings(bool enabled, qreal volume) {
     soundsEnabled_ = enabled;
     soundVolume_ = std::clamp(volume, qreal(0.0), qreal(1.0));
+
+    // Apply the mute state to every effect, not only interface click sounds.
+    // This also stops an effect that may already be playing when sound is disabled.
     for (QSoundEffect* effect : {moveSound_, captureSound_, victorySound_, defeatSound_}) {
-        if (effect) effect->setVolume(soundVolume_);
+        if (!effect) continue;
+        effect->setVolume(soundVolume_);
+        effect->setMuted(!soundsEnabled_);
+        if (!soundsEnabled_) effect->stop();
     }
-    if (buttonSound_) buttonSound_->setVolume(soundVolume_ * 0.42);
-    if (buttonSound_) buttonSound_->setMuted(!soundsEnabled_);
+    if (buttonSound_) {
+        buttonSound_->setVolume(soundVolume_ * 0.42);
+        buttonSound_->setMuted(!soundsEnabled_);
+        if (!soundsEnabled_) buttonSound_->stop();
+    }
+
     QSettings settings;
     settings.setValue(QStringLiteral("audio/enabled"), soundsEnabled_);
     settings.setValue(QStringLiteral("audio/volume"), soundVolume_);
