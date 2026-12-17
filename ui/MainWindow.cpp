@@ -812,7 +812,7 @@ void MainWindow::beginComputerTurn() {
     aiThinking_=true; boardView_->setInteractionEnabled(false); status_->setText("Компьютер думает…");
     const Board position=board_; const Side side=sideToMove_; const int depth=difficulty_->currentData().toInt();
     aiWatcher_.setFuture(QtConcurrent::run([position,side,depth]() mutable {
-        AI ai; SearchLimits limits; limits.maxDepth=depth; limits.timeLimitMs=1800;
+        AI ai; SearchLimits limits; limits.maxDepth=depth; limits.timeLimitMs=(depth == 9 ? 0 : 1800);
         return ai.findBestMove(position,side,limits);
     }));
 }
