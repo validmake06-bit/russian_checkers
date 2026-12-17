@@ -149,3 +149,12 @@ g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Icore core/Board.cpp core/AI.cpp te
 - После регистрации приложение сразу проверяет созданную запись тем же механизмом, что и обычный вход, и открывает игру только при успешной проверке.
 - Вход допускает разный регистр имени пользователя; для старых записей предусмотрена попытка совместимого чтения прежнего формата хеша с последующим обновлением.
 - «Продолжить как гость» запускает игру без создания аккаунта. В гостевом режиме партии не записываются в профиль и статистика недоступна; экспорт текущего протокола в TXT остаётся доступен.
+
+
+## Stage 9 — Master AI difficulty (depth 9)
+
+- Added a fifth difficulty option, **Master — depth 9**. The four existing levels (2, 4, 6 and 8) keep their previous search depths and 1.8-second time budget.
+- Master runs iterative deepening up to depth 9 without the previous 1.8-second cutoff, so it can complete the requested ninth search ply. Search runs in a Qt Concurrent worker; on complex positions the response can take noticeably longer.
+- Added a Windows GitHub Actions workflow. It configures and builds the Qt 6 desktop application, runs CTest, deploys the Qt runtime and uploads a portable x64 build as a workflow artifact.
+
+The Windows package is published as the **russian-checkers-windows-x64** artifact on the successful Actions run; it is not committed as a binary into the source tree.
