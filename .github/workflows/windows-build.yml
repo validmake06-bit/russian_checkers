@@ -1,0 +1,56 @@
+name: Windows build
+
+on:
+  push:
+    branches: [main, feature/master-depth-9]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Qt 6
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          host: windows
+          target: desktop
+          arch: win64_mingw
+          tools: 'tools_mingw1310,tools_cmake'
+
+      - name: Configure
+        shell: pwsh
+        run: cmake -S . -B build-release -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build-release --parallel
+
+      - name: Test
+        run: ctest --test-dir build-release --output-on-failure
+
+      - name: Deploy Qt runtime
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path portable | Out-Null
+          Copy-Item build-release/russian_checkers.exe portable/
+          windeployqt --release --compiler-runtime --dir portable portable/russian_checkers.exe
+          if (Test-Path "$env:QT_ROOT_DIR/plugins/sqldrivers/qsqlite.dll") {
+            New-Item -ItemType Directory -Force -Path portable/sqldrivers | Out-Null
+            Copy-Item "$env:QT_ROOT_DIR/plugins/sqldrivers/qsqlite.dll" portable/sqldrivers/
+          }
+
+      - name: Upload portable Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: russian-checkers-windows-x64
+          path: portable/
+          if-no-files-found: error
+          retention-days: 30
