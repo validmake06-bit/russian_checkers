@@ -232,7 +232,7 @@ qint64 Database::authenticate(const QString& username, const QString& password, 
 
 qint64 Database::createGame(qint64 userId, int humanSide, int difficulty, QString* error) {
     if (userId <= 0 || (humanSide != 0 && humanSide != 1) ||
-        (difficulty != 2 && difficulty != 4 && difficulty != 6 && difficulty != 8)) {
+        (difficulty != 2 && difficulty != 4 && difficulty != 6 && difficulty != 8 && difficulty != 9)) {
         if (error) *error = QStringLiteral("Некорректные параметры новой партии.");
         return -1;
     }
