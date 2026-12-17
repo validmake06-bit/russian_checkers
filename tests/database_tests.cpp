@@ -28,6 +28,9 @@ int main(int argc, char* argv[]) {
 
         const qint64 gameId = database.createGame(userId, 0, 6, &error);
         CHECK(gameId > 0);
+        const qint64 expertGameId = database.createGame(userId, 0, 9, &error);
+        CHECK(expertGameId > 0);
+        CHECK(database.createGame(userId, 0, 10, &error) < 0);
         CHECK(database.appendMove(gameId, 1, QStringLiteral("a3-b4"), &error));
         CHECK(database.finishGame(gameId, QStringLiteral("win"), &error));
         CHECK(database.setGameFavorite(userId, gameId, true, &error));
