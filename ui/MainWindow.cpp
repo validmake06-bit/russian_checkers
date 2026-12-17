@@ -400,6 +400,7 @@ MainWindow::MainWindow(Database& database, qint64 userId, QString username, QWid
     difficulty_->addItem(QStringLiteral("Средний — глубина 4"), 4);
     difficulty_->addItem(QStringLiteral("Сложный — глубина 6"), 6);
     difficulty_->addItem(QStringLiteral("Максимальный — глубина 8"), 8);
+    difficulty_->addItem(QStringLiteral("Эксперт — глубина 9"), 9);
     difficulty_->setCurrentIndex(2);
 
     newGame_ = new QPushButton(QStringLiteral("＋  Новая партия"), panel);
@@ -1443,6 +1444,7 @@ void MainWindow::showStatistics() {
         case 4: return QStringLiteral("Средний");
         case 6: return QStringLiteral("Сложный");
         case 8: return QStringLiteral("Максимальный");
+        case 9: return QStringLiteral("Эксперт");
         default: return QStringLiteral("Пока нет данных");
         }
     }();
@@ -1523,6 +1525,7 @@ void MainWindow::showStatistics() {
                 : game.difficulty == 4 ? QStringLiteral("Средний")
                 : game.difficulty == 6 ? QStringLiteral("Сложный")
                 : game.difficulty == 8 ? QStringLiteral("Максимальный")
+                : game.difficulty == 9 ? QStringLiteral("Эксперт")
                 : QStringLiteral("—");
             const QString dateLabel = QDateTime::fromString(game.startedAt, QStringLiteral("yyyy-MM-dd HH:mm:ss"))
                 .toString(QStringLiteral("dd.MM.yyyy  HH:mm"));
