@@ -90,6 +90,7 @@ MainWindow::MainWindow(Database& database, qint64 userId, QString username, QWid
     difficulty_->addItem(QStringLiteral("Средний — глубина 4"), 4);
     difficulty_->addItem(QStringLiteral("Сложный — глубина 6"), 6);
     difficulty_->addItem(QStringLiteral("Максимальный — глубина 8"), 8);
+    difficulty_->addItem(QStringLiteral("Мастер — глубина 9"), 9);
     difficulty_->setCurrentIndex(2);
 
     newGame_ = new QPushButton(QStringLiteral("＋  Новая партия"), panel);
@@ -402,8 +403,13 @@ void MainWindow::beginComputerTurn() {
     aiThinking_=true; boardView_->setInteractionEnabled(false); status_->setText("Компьютер думает…");
     const Board position=board_; const Side side=sideToMove_; const int depth=difficulty_->currentData().toInt();
     aiWatcher_.setFuture(QtConcurrent::run([position,side,depth]() mutable {
-        AI ai; SearchLimits limits; limits.maxDepth=depth; limits.timeLimitMs=1800;
-        return ai.findBestMove(position,side,limits);
+        AI ai;
+        SearchLimits limits;
+        limits.maxDepth = depth;
+        // The Master level is intended to complete the full ninth ply.
+        // Existing levels retain their original 1.8-second time budget.
+        limits.timeLimitMs = (depth >= 9) ? 0 : 1800;
+        return ai.findBestMove(position, side, limits);
     }));
 }
 
