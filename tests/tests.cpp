@@ -143,6 +143,26 @@ int main() {
         if (m.from == search.bestMove.from && m.to() == search.bestMove.to()) legal = true;
     CHECK(legal);
 
+    // The core must complete a full depth-9 search when no time limit is set.
+    // A sparse endgame keeps this regression test deterministic and inexpensive.
+    auto deepCells = emptyBoard();
+    deepCells[Board::toSquare(6, 1)] = Piece::WhiteMan;
+    deepCells[Board::toSquare(1, 6)] = Piece::BlackMan;
+    Board deepBoard(deepCells);
+    AI deepAI(8192);
+    SearchLimits deepLimits;
+    deepLimits.maxDepth = 9;
+    deepLimits.timeLimitMs = 0; // zero explicitly means no deadline
+    const auto deepSnapshot = deepBoard.cells();
+    const auto deepSearch = deepAI.findBestMove(deepBoard, Side::White, deepLimits);
+    CHECK(deepSearch.hasMove && deepSearch.bestMove.valid());
+    CHECK(deepSearch.completedDepth == 9);
+    CHECK(deepBoard.cells() == deepSnapshot);
+    const auto deepLegalMoves = deepBoard.generateMoves(Side::White);
+    CHECK(std::any_of(deepLegalMoves.begin(), deepLegalMoves.end(), [&](const Move& m) {
+        return m.from == deepSearch.bestMove.from && m.to() == deepSearch.bestMove.to();
+    }));
+
     // Deterministic legal playout: every generated move applies and undo is exact.
     Board randomBoard;
     Side turn = Side::White;
